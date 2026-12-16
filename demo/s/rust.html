@@ -80,13 +80,13 @@ pub fn gate(signing_on: bool, signed_url: bool,
         (false, true) =&gt; 404,
         (false, false) =&gt; 0,
     }
-}</pre></div><p class="note">The four signing handlers now ask this one function.</p>`,
+}</pre></div><p class="note">The match reads the pair <b>(signing on?, is this the signed URL form?)</b>. 0 means serve the image. <b>(true, true)</b>: signing is on and the URL carries a signature, so serve it only if the signature checks out. <b>(true, _)</b>: signing on, anything else is 403 Forbidden. <b>(false, true)</b>: signing off, so a signed URL is 404 Not found. <b>(false, false)</b>: a plain URL with signing off is served. The four signing handlers now ask this one function.</p>`,
  R:`<div class="card"><b>What the build now checks, at 0 tokens:</b><table><tbody>
 <tr><td>Rust and rule stamps agree</td><td class="mono">ok · 0.0 s</td></tr>
 <tr><td>Rust replays all 8 requests</td><td class="mono">ok · 8 of 8</td></tr>
 <tr><td>Aeneas: Rust → Lean, no gaps</td><td class="mono">ok</td></tr>
 <tr><td>proof: Rust function = rule, every request</td><td class="mono">ok · standard axioms only</td></tr></tbody></table></div>`},
-{t:"5 · An edit that breaks it",h:"Someone drops the signature check",L:`<div class="card"><pre>        (true, true) <span class="hl">=&gt; 0,</span>   <span class="c">// was: if signature_ok =&gt; 0</span></pre><p class="note">A one-line change that fails open: with signing on, any signed-looking URL is served.</p></div>`,
+{t:"5 · An edit that breaks it",h:"Someone drops the signature check",L:`<div class="card"><pre>        (true, true) <span class="hl">=&gt; 0,</span>   <span class="c">// was: if signature_ok =&gt; 0</span></pre><p class="note">A one-line change that fails open. The <b>(true, true)</b> case, signing on and a signed URL, now serves without checking the signature, so a forged or tampered URL gets the image.</p></div>`,
  R:`<div class="out bad"><span class="r">Rust replays all 8 requests   FAIL</span>
 signing_on true, signed true, signature_ok false: model says 403, Rust says 0
 gate differs from the Lean model (SigningRules.gate) on 1 of 8 requests</div><p class="note">Caught at build time, naming the exact request. The prose was always clear on this case; now the build is too.</p>`}]},
