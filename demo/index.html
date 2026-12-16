@@ -23,6 +23,7 @@ iframe{flex:1;border:0;width:100%;background:var(--bg)}
 </div>
 <iframe id="f" title="Segment"></iframe>
 <script>
+const BUILD='20261216-2200';
 const SEG=[
  ["0:00","Cost: what keeping specs true costs","s/cost.html"],
  ["1:00","Tribrach today: the parts","s/today.html"],
@@ -33,7 +34,7 @@ const SEG=[
  ["6:30","Follow along: links","s/share.html"]];
 const sel=document.getElementById('seg'),f=document.getElementById('f');
 sel.innerHTML=SEG.map((s,i)=>`<option value="${i}">${i+1}. ${s[1]}</option>`).join('');
-function go(i){i=Math.max(0,Math.min(SEG.length-1,i));sel.value=i;f.src=SEG[i][2]+(SEG[i][2].includes('#')?'':'');if(f.dataset.base===SEG[i][2].split('#')[0]&&SEG[i][2].includes('#')){f.contentWindow.location.hash=SEG[i][2].split('#')[1]}f.dataset.base=SEG[i][2].split('#')[0];document.getElementById('n').textContent=`${i+1}/${SEG.length} · ~${SEG[i][0]}`;history.replaceState(null,'','#'+(i+1));}
+function go(i){i=Math.max(0,Math.min(SEG.length-1,i));sel.value=i;{const pp=SEG[i][2].split('#');f.src=pp[0]+'?v='+BUILD+(pp[1]?'#'+pp[1]:'');}if(f.dataset.base===SEG[i][2].split('#')[0]&&SEG[i][2].includes('#')){f.contentWindow.location.hash=SEG[i][2].split('#')[1]}f.dataset.base=SEG[i][2].split('#')[0];document.getElementById('n').textContent=`${i+1}/${SEG.length} · ~${SEG[i][0]}`;history.replaceState(null,'','#'+(i+1));}
 f.addEventListener('load',()=>{try{f.contentWindow.focus();f.contentWindow.addEventListener('keydown',key)}catch(e){}});
 sel.onchange=()=>{go(+sel.value);sel.blur();};
 document.getElementById('prev').onclick=()=>go(+sel.value-1);document.getElementById('next').onclick=()=>go(+sel.value+1);
