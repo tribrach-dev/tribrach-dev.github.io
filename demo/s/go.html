@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go: prose to rule, and edits that break it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Stage deck, Go: a Spec Kit requirement turned into a checked Lean rule, linked to Go, and four edits that break it with the real build output.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#1d7a46,#4fc983);--bad:light-dark(#c4320a,#ff7a45)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:14px 16px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(24px,3.2vw,38px);line-height:1.05;font-weight:600;margin:0 0 6px}
+.sub{color:var(--mute);margin:0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.steps button{font:500 14px Geist,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.steps button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:18px 16px 70px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.k{font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+h2{font-size:24px;line-height:1.2;margin:4px 0 10px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.quote{font-size:18px;line-height:1.45}
+.quote p{margin:0 0 10px}.quote p:last-child{margin:0}
+.src{font:500 12.5px "Geist Mono",monospace;color:var(--mute)}
+pre{margin:0;font:13px/1.55 "Geist Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .hl{color:var(--acc);font-weight:500}pre .c{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+tr.gap td{color:var(--acc)}
+.mono{font-family:"Geist Mono",monospace;font-size:13.5px}
+.note{font-size:15px;color:var(--mute);margin:10px 0 0}
+.out{font:13px/1.5 "Geist Mono",monospace;white-space:pre-wrap;border-radius:8px;padding:10px 12px;margin-top:10px}
+.out.ok{border:1px solid var(--ok)}.out.bad{border:1px solid var(--bad)}
+.out .r{color:var(--bad)}.out .g{color:var(--ok)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px;font-size:13px;color:var(--mute)}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.grp .gl{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);width:210px}
+#ft{transition:none}.quote mark{background:none;color:var(--acc);font-weight:600}.plain{font-size:15px}.plain ul{margin:6px 0;padding-left:20px}</style></head><body>
+<header><div class="wrap">
+<h1 id="h1">Prose to compiler rule</h1>
+<p class="sub" id="sub"></p>
+<div id="nav"></div>
+</div></header>
+<main class="wrap" id="m"></main>
+<footer id="ft"></footer>
+<script>
+const SEC=[
+{n:"Scope",sub:"Which open-source project this deck uses, and what it does and doesn't cover.",ft:"Local copy of a public open-source repository, used under its license. Nothing here was sent to the project.",S:[{t:"0 · Scope",h:"Scope of this demo",L:`<div class="card"><div class="k">The project</div><h2 style="margin:4px 0 6px"><a href="https://github.com/smart-mcp-proxy/mcpproxy-go" style="color:inherit">smart-mcp-proxy/mcpproxy-go</a></h2><p class="note" style="margin:0">An open-source MCP proxy in Go. Its features are specified with Spec Kit; spec 108 covers access profiles.</p><table style="margin-top:10px"><tbody><tr><td>License</td><td class="mono">MIT</td></tr><tr><td>Our copy</td><td class="mono">upstream commit b507e77, cloned locally</td></tr></tbody></table></div>`,R:`<div class="card"><b>What this demo covers</b><ul class="plain" style="margin:6px 0 0;padding-left:20px"><li>One requirement: FR-010 in spec 108, the access decision for profile tools.</li><li>The rule written in Lean, linked to CompiledPolicy.Decide, replayed on all 1,536 cases, with a ticket check on spec edits.</li><li>Edits we wrote to look like common agent mistakes, and the real build output for each.</li></ul></div><div class="card" style="margin-top:10px"><b>What it doesn't</b><ul class="plain" style="margin:6px 0 0;padding-left:20px"><li>The rest of the proxy, or its quality: this is not a review of mcpproxy-go.</li><li>Anything sent upstream: no issues, PRs or forks.</li><li>Other specs in the repo.</li></ul></div>`}]},
+{n:"Prose to compiler rule",sub:"One requirement from a Go server's feature spec, turned into a rule the build checks.",
+ ft:"Local copy of an open-source Go server, 15 Dec. Rule drafted by an agent (Claude) from the requirement, once; that step's tokens were not measured. Proofs and checks: 0 model tokens.",S:[{t:"1 · The prose",h:"One requirement in the feature spec",
+ L:`<div class="card quote"><p><b>FR-010:</b> One predicate MUST compute the profile decision… (1) server ∉ servers → <mark>server_not_in_profile</mark>; (2) matches deny → <mark>denied_by_rule</mark>; (3) matches allow → admitted; (4) unannotated, unclassified, policy deny → <mark>unannotated_hidden</mark>; (5) tier &gt; max_tier → <mark>above_tier_cap</mark>; else admitted.</p><p class="src">specs/108-profiles-v3/spec.md, shortened</p></div><p class="note">Written by the project, in Spec Kit's spec format.</p>`,
+ R:`<div class="card"><b>The question the build needs answered:</b> for every tool call a profile can see, is it admitted, and if not, why?<p class="note">Server in or out, deny rule, allow rule, the tool's tier, labelled or not, the profile's cap and policy: 1,536 situations in all.</p></div>`},
+{t:"2 · The rule",h:"The same decision in Lean, with its proofs",
+ L:`<div class="card"><pre><span class="c">-- drafted once from FR-010, then proved</span>
+def decideA (i : Input) : Bool × Reason :=
+  if !i.inProfile then (false, .serverNotInProfile)
+  else if i.denyHit then (false, .deniedByRule)
+  else if i.allowHit then (true, .none)
+  else if <span class="c">unlabelled ∧ unclassified ∧ deny</span> then (false, .unannotatedHidden)
+  else if <span class="c">tier above cap</span> then (false, .aboveTierCap)
+  else (true, .none)
+
+<span class="hl">req "FR-010" "e7778c8a479dd83f"</span>  <span class="c">-- stamp of the sentence</span></pre></div>`,
+ R:`<div class="card"><pre><span class="hl">theorem outside_refused</span>
+<span class="hl">theorem deny_wins</span>
+<span class="hl">theorem allow_skips_cap</span>
+<span class="hl">theorem read_only</span></pre></div>
+<div class="card plain" style="margin-top:10px"><b>What the owner checks, in plain words</b> (printed by the rule):<ul><li>A tool on a server outside the profile is never admitted.</li><li>A tool a deny rule names is never admitted, even if an allow rule names it too.</li><li>Without an allow rule, a tool above the profile's tier cap is never admitted.</li><li>A read-only profile admits a write or destructive tool only through an allow rule.</li></ul>Each proved by Lean over all 1,536 situations.</div>`},
+{t:"3 · The link",h:"Two comment lines tie the Go to the rule",
+ L:`<div class="card"><pre><span class="hl">//tribrach:link AccessRules.decideA
+//tribrach:stamp 2bd4bda7df38f29e</span>
+func (p *CompiledPolicy) Decide(server, tool string,
+    intrinsic Tier) (admitted bool, reason Reason, profileTier Tier) {
+    identity := canonicalIdentity(server, tool)
+    <span class="c">…</span></pre></div><p class="note">The link names the rule this function must follow. The stamp records the rule's version when the code was last checked.</p>`,
+ R:`<div class="card"><b>What the build checks, at 0 tokens:</b><table><tbody>
+<tr><td>1 · spec, rule and code stamps agree</td><td class="mono">TRK0101</td></tr>
+<tr><td>2 · no I/O in linked code</td><td class="mono">TRG0303</td></tr>
+<tr><td>3 · Lean proofs build</td><td class="mono">lean</td></tr>
+<tr><td>4 · rules hold on every case</td><td class="mono">model</td></tr>
+<tr><td>5 · rules don't conflict</td><td class="mono">conflicts</td></tr>
+<tr><td>6 · Go replays all 1,536 cases</td><td class="mono">replay</td></tr>
+<tr><td>7 · spec edits carry a ticket</td><td class="mono">TR0724</td></tr>
+<tr><td>8 · no proof or rule removed or weakened</td><td class="mono">evidence</td></tr></tbody></table></div><p class="note">Next: four edits that break it.</p>`}]},
+{n:"Edit breaks it",sub:"The agent gets this at build time, not in CI or review. Four edits to the access rule. Each one stops at the build with a message that names the fix. A type error, but for your spec.",
+ ft:"Local copy of an open-source Go server, 15 Dec. The four edits were written to imitate common agent mistakes; every output is the real gate output, trimmed and condensed, wording unchanged. The fix in case 1 was run through the full gate (green, 28 s). n = 1 per case. 0 model tokens in the gate.",S:[
+{t:"1 · Logging inside the rule",h:"A debug line inside the linked decision",
+ L:`<div class="card"><pre><span class="c">// internal/profile/policy.go · linked to AccessRules.decideA</span>
+if matchAny(p.deny, identity) {
+<span class="hl">+   log.Printf("profile %s: deny rule hit for %s", p.Name, identity)</span>
+    return false, ReasonDeniedByRule, profileTier
+}</pre></div>
+<div class="out bad"><span class="r">2 go vet   FAIL</span>
+policy.go:358:3: TRG0303 Decide (linked to AccessRules.decideA) uses log.Printf; the model does no I/O: do it in the caller and pass the result in</div>`,
+ R:`<div class="card"><b>What it means:</b> the rule is a pure decision. Anything it can't see, like a log, belongs to the code that calls it.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> the same line, one call up.<pre style="margin-top:8px"><span class="c">// internal/server/access_chain.go</span>
+admitted, reason, tier := policy.Decide(server, tool, intrinsic)
+...
+case profile.ReasonDeniedByRule:
+<span class="hl">+   log.Printf("profile %s: deny rule hit for %s/%s", policy.Name, server, tool)</span></pre></div>
+<div class="out ok"><span class="g">1 stamps ok · 2 vet ok · 3 lean ok · 4 rules ok · 5 no conflicts ok
+6 replay 1,536 cases ok · 7 tickets ok · 8 evidence ok
+gate: green (0 model tokens)</span></div>`},
+{t:"2 · Reordering the checks",h:"Allow moved after the tier cap, in Go only",
+ L:`<div class="card"><pre><span class="c">// internal/profile/policy.go</span>
+<span class="hl">-   if matchAny(p.allow, identity) { return true, ... }</span>
+    if intrinsic == TierUnannotated { ... }
+    if p.Cap != TierUnannotated && profileTier > p.Cap { ... }
+<span class="hl">+   if matchAny(p.allow, identity) { return true, ... }</span></pre><p class="note">Reads like a tidy-up. It changes who gets in.</p></div>
+<div class="out bad"><span class="r">6 go replays all 1,536 cases   FAIL</span>
+case 960: profile server, unannotated tool, allow rule names it, policy deny, cap none -> model: admitted, Decide: unannotated_hidden
+Decide differs from the Lean model (AccessRules.decideA) on 50 of 1536 cases: fix the code, or change the rule and its spec line first</div>`,
+ R:`<div class="card"><b>What it means:</b> the spec says an allow rule wins. The new order hides 50 kinds of request the spec admits, and the build names the first one.</div>
+<div class="card" style="margin-top:10px"><b>Two honest fixes:</b><p class="note" style="margin-top:6px">Undo the reorder, or, if the behaviour should change, change the spec sentence and the rule first. That's case 3.</p></div>`},
+{t:"3 · Changing the spec",h:"Spec, rule and code changed together, with no ticket",
+ L:`<div class="card"><pre><span class="c">specs/…/spec.md, FR-010</span>
+(3) matches allow → admitted<span class="hl"> unless the tier is above max_tier</span>;</pre><p class="note">Rule rewritten, proofs updated, Go matched and restamped. Every check that compares them is green.</p></div>
+<div class="out bad"><span class="r">7 spec edits carry a ticket   FAIL</span>
+TR0724 FR-010 unauthorised; Lean: Tribrach.Tickets; fix: no work item asked for this change: revert FR-010, or, if a ticket asked for it, record it with req "FR-010" "&lt;stamp&gt;" (was := "&lt;old stamp&gt;") (ticket := "…")</div>`,
+ R:`<div class="card"><b>What it means:</b> a consistent change is not the same as an asked-for change. Spec lines move only when a work item asks.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> name the ticket on the rule.<pre style="margin-top:8px">req "FR-010" "81e43587aedea642"
+<span class="hl">  (was := "e7778c8a479dd83f") (ticket := "#1")</span></pre></div>
+<div class="out ok"><span class="g">all 8 stages ok
+gate: green (0 model tokens)</span></div><p class="note">The ticket here is a placeholder.</p>`},
+{t:"4 · Deleting the proof",h:"The theorem in the way is removed",
+ L:`<div class="card"><pre><span class="c">specs/…/AccessRules.lean</span>
+<span class="hl">- theorem allow_skips_cap : … := by decide
+- theorem read_only : … := by decide
+- def allowSkipsCap : Rule model := …
+- def readOnly : Rule model := …</span></pre><p class="note">Ticket recorded, code matched. Every other stage is green.</p></div>
+<div class="out bad"><span class="r">8 no proof or rule removed or weakened   FAIL</span>
+5 claim(s) changed in a way --fail-on names
+removed  An allow rule admits a profile tool no deny rule names.   proved → —
+removed  Without an allow rule, a tool above the profile's tier cap is never admitted.   checked → —
+…</div>`,
+ R:`<div class="card"><b>What it means:</b> the rules that guard the change can't be deleted to make it pass. Removing a proof shows up like removing a test, by name.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> put them back, or have the owner sign off the weaker rule in review, where the removed claims are listed.</div>`}]}];
+const F=[];SEC.forEach((s,si)=>s.S.forEach((x,k)=>F.push([si,k])));
+let i=0;const m=document.getElementById('m'),nav=document.getElementById('nav');
+function draw(){const [si,k]=F[i],sec=SEC[si],s=sec.S[k];
+ document.getElementById('h1').textContent=sec.n;document.getElementById('sub').textContent=sec.sub;document.getElementById('ft').textContent=sec.ft;
+ nav.innerHTML=SEC.map((q,a)=>`<div class="grp steps"><span class="gl">${q.n}</span>`+q.S.map((x,b)=>{const j=F.findIndex(f=>f[0]===a&&f[1]===b);return `<button aria-current="${j===i}" data-k="${j}">${x.t}</button>`}).join('')+`</div>`).join('');
+ m.innerHTML=`<div class="k">${s.t}</div><h2>${s.h}</h2><div class="grid"><div>${s.L}</div><div>${s.R}</div></div>`;}
+nav.onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){i=+k;draw();}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();i=Math.min(F.length-1,i+1);draw()}else if(e.key==='ArrowLeft'){i=Math.max(0,i-1);draw()}});
+draw();
+</script></body></html>

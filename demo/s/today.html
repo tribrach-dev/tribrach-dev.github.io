@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tribrach today</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:12px 16px}.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.05;font-weight:600;margin:0 0 6px}.sub{color:var(--mute);margin:0}
+main{padding:14px 16px 60px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.board.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+@media(max-width:900px){.board,.board.two{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-top:4px solid var(--line)}
+.c.key{border-top-color:var(--acc)}
+.k{font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0}
+h2{font-size:20px;margin:2px 0 6px;font-weight:600}
+.c p{margin:0 0 8px;font-size:15px}.c ul{margin:0 0 8px;padding-left:18px;font-size:15px}.c li{margin:2px 0}
+.demo{font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.demo b{color:var(--acc);font-weight:500}
+code{font:13px "Geist Mono",monospace}
+.line{font-size:clamp(18px,2vw,23px);font-weight:600;margin:14px 0 0}.line span{color:var(--acc)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px;font-size:12.5px;color:var(--mute)}
+</style></head><body>
+<header><div class="wrap"><h1>Tribrach today</h1><p class="sub">One proved model is the fixed point. Instruments check that real code agrees with it, at build time, with no model in the loop.</p></div></header>
+<main class="wrap">
+<div class="board">
+<section class="c key"><p class="k">1 · The rules</p><h2>Lean</h2>
+<p>Rules and operations are written once in Lean. Every operation is proved to keep the rules, so any sequence of them does too.</p>
+<p>The model also runs: it generates the cases instruments replay against your code, every input when the domain is small.</p>
+<p><b>Proved on the model, checked on the code.</b></p>
+<p class="demo"><b>In the demos:</b> <code>AccessRules.decideA</code> (1,536 cases), <code>OrientSpec.table</code> (65,792 inputs).</p></section>
+
+<section class="c key"><p class="k">2 · The reasoning</p><h2>Logic database</h2>
+<p>A small Datalog engine, written in Lean. It turns facts (stamps, tickets, which contract relies on which, evidence) into verdicts.</p>
+<ul><li><b>Change control:</b> a spec edit no ticket names is unauthorised; one made against an old version is stale, so parallel agents retry instead of overwriting.</li>
+<li><b>Impact:</b> when a contract changes, everything that relied on it gets a verdict.</li>
+<li><b>Triage:</b> a user report replayed against the model: bug, intended, or not covered.</li></ul>
+<p>Every answer carries a <b>why tree</b>, re-checked by a small checker proved sound.</p>
+<p class="demo"><b>In the demos:</b> the "no ticket" stop (<code>TR0724</code>); the why tree is what an agent gets on red.</p></section>
+
+<section class="c key"><p class="k">3 · Change over time</p><h2>Versions and schemas</h2>
+<ul><li><b>Versions:</b> one change described in both directions, with proofs that old and new readers and writers agree.</li>
+<li><b>Schemas:</b> a data type described once gives its JSON Schema and its codecs.</li>
+<li><b>Migrations:</b> expand-and-contract steps, and a check that a backfill passes the new column's rules for every row, with a search for the rows that don't.</li>
+<li><b>Real databases:</b> the plans run on PostgreSQL 13 to 17, and existing migration linters' findings map onto the same evidence.</li></ul></section>
+</div>
+<div class="board two">
+<section class="c"><p class="k">4 · Instruments</p><h2>One per language, reading only core's formats</h2>
+<p><b>Go</b> (a <code>go vet</code> analyzer) · <b>Rust</b> (with an Aeneas proof that the function equals the model) · <b>Swift</b> · <b>Python</b> · a <b>Spec Kit</b> extension. Each checks links, purity, drift stamps and replay.</p></section>
+<section class="c"><p class="k">5 · Evidence</p><h2>Every result is a claim with a level</h2>
+<p>Proved, checked, tested, observed, assumed, unknown, refuted. A pull request compares its evidence with the base and fails on weaker, refuted or removed claims, with a comment in plain words.</p></section>
+</div>
+<p class="line">Pay to read once. <span>Check for free at build time.</span></p>
+</main>
+<footer>Pre-alpha and public: github.com/tribrach-dev. Lean core (models, proofs, formats, logic layer, stores); instruments in their own repos. It doesn't claim your Go or Rust is proved correct: it claims the code agrees with a proved model on everything it can generate and check.</footer>
+</body></html>

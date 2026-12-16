@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What keeping specs true costs</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:12px 16px}.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.05;font-weight:600;margin:0 0 6px}.sub{color:var(--mute);margin:0;font-size:16px}
+main{padding:12px 16px 64px}
+.scn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.scn div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.scn b{display:block;font-size:13px;color:var(--mute);font-weight:500;font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:8px}
+h2{font-size:17px;margin:0 0 4px;font-weight:600}h2 span{font-weight:400;color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:500;color:var(--mute);font-size:12.5px}td.n{font-family:"Geist Mono",monospace;font-size:14px;white-space:nowrap}
+td.w{width:34%}td.n{width:12%}
+tr.us td{font-weight:600}tr.us td.n{color:var(--acc)}.q{color:var(--mute);font-size:14px}
+.strip{font-size:14.5px;color:var(--mute);margin:2px 0 0}.strip b{color:var(--ink);font-weight:600}.strip span{color:var(--acc);font-weight:500}
+.line{font-size:clamp(19px,2vw,24px);font-weight:600;margin:10px 0 0}.line span{color:var(--acc)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px;font-size:12.5px;color:var(--mute)}
+</style></head><body>
+<header><div class="wrap"><h1>What keeping specs true costs</h1><p class="sub">One real Rust crate, a circuit breaker in an open-source agent CLI: 51 commits over 76 days. What does it cost to keep its written promises true while the code keeps changing?</p></div></header>
+<main class="wrap">
+<div class="scn">
+<div><b>Re-read</b>An agent skill (pstack) re-reads code and docs on a schedule and updates its feature map.</div>
+<div><b>Check when asked</b>Spec Kit's analyze step compares spec, plan and code each time you run it.</div>
+<div><b>Read once, gate every commit</b>A model turns the docs into claims once. The gate checks every commit against them, no model.</div>
+</div>
+<div class="card"><h2>1 · Read once <span>paid when the docs change</span></h2><table><thead><tr><th></th><th>model</th><th>time</th><th></th></tr></thead><tbody>
+<tr><td class="w">pstack full pass: feature map, 93 claims</td><td class="n">0.74M</td><td class="n"></td><td class="q">tokens over the whole run</td></tr>
+<tr><td class="w">Spec Kit brownfield pass: spec, plan, tasks</td><td class="n">0.52M</td><td class="n"></td><td class="q">tokens over the whole run</td></tr>
+<tr><td class="w">docs → claims, one agent for all 7 docs</td><td class="n">58k</td><td class="n">36 s</td><td class="q">7 separate agents for the same docs: 331k, mostly fixed overhead</td></tr>
+<tr><td class="w">docs → claims on a cheap fast tier</td><td class="n">$2.47</td><td class="n"></td><td class="q">14 sessions; found 91–100% of the claims, quotes exact</td></tr></tbody></table></div>
+<div class="card"><h2>2 · Keep it true <span>paid on every change</span></h2><table><thead><tr><th></th><th>model</th><th>time</th><th></th></tr></thead><tbody>
+<tr><td class="w">pstack daily maintain run</td><td class="n">107k</td><td class="n">84 s</td><td class="q">context per run, once a day per its guide: about 8.1M over the 76 days</td></tr>
+<tr><td class="w">Spec Kit /speckit.analyze</td><td class="n">~80k</td><td class="n">40–70 s</td><td class="q">context per run; caught a conflicting spec edit 3 of 3 times</td></tr>
+<tr class="us"><td class="w">gate, each of the 51 commits</td><td class="n">0</td><td class="n">0.95 s</td><td class="q">73 s for all 51; flagged the one real doc/code mismatch at every commit it existed</td></tr></tbody></table></div>
+<p class="strip"><b>Gate speed, no model in the loop:</b> 1.7 ms static facts · 116 ms with replay · 484 ms with a warm Lean compile (4.3 s cold) · <span>proof that the Rust equals the Lean table: 1.3 s, 31 s after the model changes</span></p>
+<p class="line">Pay to read once. <span>Check for free at build time.</span></p>
+</main>
+<footer>Measured Dec 7–8 on the same crate unless noted; n = 1 per run except Spec Kit analyze (n = 3) and latency (median of 10). Model figures marked context = context size at the run's last call, not tokens billed. The Spec Kit pass used our own extension afterwards. Proof measured Dec 15 on a 4-core cloud machine.</footer>
+</body></html>

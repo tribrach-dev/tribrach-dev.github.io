@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust: prose to rule, and edits that break it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Stage deck, Rust: feature-map prose turned into a checked Lean rule, the orientation rule, and four edits that break it with the real build output.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#1d7a46,#4fc983);--bad:light-dark(#c4320a,#ff7a45)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:14px 16px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(24px,3.2vw,38px);line-height:1.05;font-weight:600;margin:0 0 6px}
+.sub{color:var(--mute);margin:0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.steps button{font:500 14px Geist,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.steps button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:18px 16px 70px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.k{font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+h2{font-size:24px;line-height:1.2;margin:4px 0 10px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.quote{font-size:18px;line-height:1.45}
+.quote p{margin:0 0 10px}.quote p:last-child{margin:0}
+.src{font:500 12.5px "Geist Mono",monospace;color:var(--mute)}
+pre{margin:0;font:13px/1.55 "Geist Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .hl{color:var(--acc);font-weight:500}pre .c{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+tr.gap td{color:var(--acc)}
+.mono{font-family:"Geist Mono",monospace;font-size:13.5px}
+.note{font-size:15px;color:var(--mute);margin:10px 0 0}
+.out{font:13px/1.5 "Geist Mono",monospace;white-space:pre-wrap;border-radius:8px;padding:10px 12px;margin-top:10px}
+.out.ok{border:1px solid var(--ok)}.out.bad{border:1px solid var(--bad)}
+.out .r{color:var(--bad)}.out .g{color:var(--ok)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px;font-size:13px;color:var(--mute)}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.grp .gl{font:500 12px "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);width:210px}
+#ft{transition:none}.quote mark{background:none;color:var(--acc);font-weight:600}.plain{font-size:15px}.plain ul{margin:6px 0;padding-left:20px}</style></head><body>
+<header><div class="wrap">
+<h1 id="h1">Prose to compiler rule</h1>
+<p class="sub" id="sub"></p>
+<div id="nav"></div>
+</div></header>
+<main class="wrap" id="m"></main>
+<footer id="ft"></footer>
+<script>
+const SEC=[
+{n:"Scope",sub:"Which open-source project this deck uses, and what it does and doesn't cover.",ft:"Local copy of a public open-source repository, used under its license. Nothing here was sent to the project.",S:[{t:"0 · Scope",h:"Scope of this demo",L:`<div class="card"><div class="k">The project</div><h2 style="margin:4px 0 6px"><a href="https://github.com/oximg/oximg" style="color:inherit">oximg/oximg</a></h2><p class="note" style="margin:0">An open-source Rust image server. Its repo keeps a feature map in docs/features/, written and maintained with the pstack agent skills.</p><table style="margin-top:10px"><tbody><tr><td>License</td><td class="mono">Apache-2.0</td></tr><tr><td>Our copy</td><td class="mono">upstream commit 658a3fc, cloned locally</td></tr></tbody></table></div>`,R:`<div class="card"><b>What this demo covers</b><ul class="plain" style="margin:6px 0 0;padding-left:20px"><li>Two rules: URL signing (from two sentences in the feature map) and image orientation (from a doc comment).</li><li>Each rule written in Lean, linked to one Rust function, replayed on every input and proved equal by Aeneas.</li><li>Edits we wrote to look like common agent mistakes, and the real build output for each.</li></ul></div><div class="card" style="margin-top:10px"><b>What it doesn't</b><ul class="plain" style="margin:6px 0 0;padding-left:20px"><li>The rest of the server, or its quality: this is not a review of oximg.</li><li>Anything sent upstream: no issues, PRs or forks. The signing function exists only in our local copy.</li><li>The full server build: the C++ codec wasn't available here, so the Rust was checked in a harness.</li></ul></div>`}]},
+{n:"Prose to compiler rule",sub:"Two sentences from the feature map an agent skill keeps for a Rust image server, turned into a rule the build checks.",
+ ft:"Local copy of an open-source Rust image server, 15 Dec. Rule drafted by an agent (Claude) from the two sentences; the Rust was replayed and proved in a harness built from the unchanged function; the full server wasn't compiled here (C++ codec missing). n = 1.",S:[
+{t:"1 · The prose",h:"What the feature map says",L:`<div class="card quote"><p>“Signed form … when <span class="mono">OXIMG_KEY</span> and <span class="mono">OXIMG_SALT</span> are set. Unsigned → 403.”</p><p class="src">docs/features/routes.md</p><p>“403 · signing on, missing or wrong signature”</p><p class="src">docs/features/errors.md</p></div><p class="note">Written for agents to drive tests against. Clear to a person, not yet something a build can check.</p>`,
+ R:`<div class="card"><b>The question the build needs answered:</b> for every request an image route can get, does the server serve it, refuse it (403) or not find it (404)?<p class="note">Three facts decide it: is signing on, is the URL the signed form, is the signature valid. That's 2 × 2 × 2 = 8 requests.</p></div>`},
+{t:"2 · Every case",h:"Lay out all 8 requests",L:`<div class="card"><table><thead><tr><th>signing</th><th>URL</th><th>signature</th><th>the prose says</th></tr></thead><tbody>
+<tr><td>on</td><td>plain</td><td>bad</td><td>403 (routes.md)</td></tr><tr><td>on</td><td>plain</td><td>good</td><td>403 (routes.md)</td></tr>
+<tr><td>on</td><td>signed</td><td>bad</td><td>403 (errors.md)</td></tr><tr><td>on</td><td>signed</td><td>good</td><td>serve</td></tr>
+<tr><td>off</td><td>plain</td><td>bad</td><td>serve</td></tr><tr><td>off</td><td>plain</td><td>good</td><td>serve</td></tr>
+<tr class="gap"><td>off</td><td>signed</td><td>bad</td><td><b>nothing</b></td></tr><tr class="gap"><td>off</td><td>signed</td><td>good</td><td><b>nothing</b></td></tr></tbody></table></div>`,
+ R:`<div class="card"><b>2 of 8 requests aren't covered by the prose.</b><p class="note">A signed URL sent to a server with signing off. The code answers 404 “signing not configured”. The rule records that answer as <i>from the code</i>, for the owner to confirm or change. Writing every case down is what surfaces the gap.</p></div>`},
+{t:"3 · The rule",h:"The same decision in Lean, with its proofs",L:`<div class="card"><pre><span class="c">-- 0 = serve, otherwise the status</span>
+def gate (signingOn signedUrl signatureOk : Bool) : Nat :=
+  if signingOn then
+    if signedUrl && signatureOk then 0 else 403
+  else
+    if signedUrl then 404 else 0</pre></div>`,
+ R:`<div class="card"><pre><span class="hl">theorem unsigned_refused</span>          <span class="c">-- routes.md</span>
+<span class="hl">theorem wrong_signature_refused</span>   <span class="c">-- errors.md</span>
+<span class="hl">theorem only_valid_signatures_served</span> <span class="c">-- fail closed</span>
+<span class="hl">theorem off_serves_plain</span>
+<span class="hl">theorem off_signed_not_found</span>     <span class="c">-- from the code; owner to confirm</span></pre><p class="note">Each one checked by Lean over all 8 requests, in under a second.</p></div>`},
+{t:"4 · The link",h:"Two comment lines tie the Rust to the rule",L:`<div class="card"><pre><span class="hl">//tribrach:link SigningRules.gate
+//tribrach:stamp 6e9b1407c77e6ba3</span>
+pub fn gate(signing_on: bool, signed_url: bool,
+            signature_ok: bool) -&gt; u16 {
+    match (signing_on, signed_url) {
+        (true, true) if signature_ok =&gt; 0,
+        (true, _) =&gt; 403,
+        (false, true) =&gt; 404,
+        (false, false) =&gt; 0,
+    }
+}</pre></div><p class="note">The four signing handlers now ask this one function.</p>`,
+ R:`<div class="card"><b>What the build now checks, at 0 tokens:</b><table><tbody>
+<tr><td>Rust and rule stamps agree</td><td class="mono">ok · 0.0 s</td></tr>
+<tr><td>Rust replays all 8 requests</td><td class="mono">ok · 8 of 8</td></tr>
+<tr><td>Aeneas: Rust → Lean, no gaps</td><td class="mono">ok</td></tr>
+<tr><td>proof: Rust function = rule, every request</td><td class="mono">ok · standard axioms only</td></tr></tbody></table></div>`},
+{t:"5 · An edit that breaks it",h:"Someone drops the signature check",L:`<div class="card"><pre>        (true, true) <span class="hl">=&gt; 0,</span>   <span class="c">// was: if signature_ok =&gt; 0</span></pre><p class="note">A one-line change that fails open: with signing on, any signed-looking URL is served.</p></div>`,
+ R:`<div class="out bad"><span class="r">Rust replays all 8 requests   FAIL</span>
+signing_on true, signed true, signature_ok false: model says 403, Rust says 0
+gate differs from the Lean model (SigningRules.gate) on 1 of 8 requests</div><p class="note">Caught at build time, naming the exact request. The prose was always clear on this case; now the build is too.</p>`}]},
+{n:"A second rule: orientation",sub:"A rule already in place on the same server: how a photo's rotation and mirror map to its EXIF orientation.",
+ ft:"Same Rust image server. The Lean geometry and table were drafted by an agent (Claude) once from the doc comment; the Rust is proved equal to the table by Aeneas, standard axioms only.",S:[{t:"1 · The docs",h:"One sentence in the code's own docs",
+ L:`<div class="card quote"><p>Compose a counter-clockwise quarter-turn rotation <mark>applied first</mark> with an optional mirror <mark>applied second</mark> into the equivalent EXIF orientation.</p><p class="src">doc comment on from_rot_mirror, shortened; the feature docs say the same</p></div>`,
+ R:`<div class="card"><pre><span class="c">-- what the container asks for: rotate, then mirror</span>
+def heif (a : Nat) (m : Option Nat) : Pt → Pt := …
+<span class="c">-- what each EXIF code 1..8 does to the picture</span>
+def exif : Nat → Pt → Pt := …
+<span class="hl">theorem table_matches_composition :
+  ∀ a : Fin 4, ∀ k : Fin 3,
+    sameOn (exif (table a (mirrorOf k))) (heif a (mirrorOf k)) = true</span></pre></div>
+<p class="note">In plain words: every entry in the table moves the picture's corners exactly where rotating then mirroring would. Proved, not sampled.</p>`},
+{t:"2 · The link",h:"Two comment lines tie the Rust to the table",
+ L:`<div class="card"><pre><span class="hl">//tribrach:link OrientSpec.table
+//tribrach:stamp 0d7b6e2ffbe24634</span>
+pub(crate) fn from_rot_mirror(angle_ccw: u8,
+    mirror: Option&lt;u8&gt;) -&gt; Orientation {
+    Orientation(match (angle_ccw &amp; 3, mirror.map(|m| m &amp; 1)) {
+        (0, None) =&gt; 1,
+        (1, None) =&gt; 8,
+        <span class="c">…</span></pre></div>`,
+ R:`<div class="card"><b>What the build checks, at 0 tokens:</b><table><tbody>
+<tr><td>1 · the table matches the geometry</td><td class="mono">Lean proof</td></tr>
+<tr><td>2 · Rust and table stamps agree</td><td class="mono">TRR0201</td></tr>
+<tr><td>3 · Rust replays all 65,792 inputs</td><td class="mono">replay</td></tr>
+<tr><td>4 · Rust translates to Lean with no gaps</td><td class="mono">TRR0301/0302</td></tr>
+<tr><td>5 · no proof removed or weakened</td><td class="mono">evidence</td></tr>
+<tr><td>6 · Rust function = table, every input</td><td class="mono">proof · 1–31 s</td></tr></tbody></table></div><p class="note">Next: four edits that break it.</p>`}]},
+{n:"Edit breaks it",sub:"The agent gets this at build time, not in CI or review. Four edits to the orientation function. Each one stops at the build with a message that names the fix.",
+ ft:"Same Rust image server, 15 Dec. The four edits were written to imitate common agent mistakes; every output is the real gate output, trimmed, wording unchanged. The fix in case 1 was run through the full gate (green, 8.7 s). n = 1 per case. 0 model tokens in the gate.",S:[
+{t:"1 · A debug print",h:"A print inside the linked function",
+ L:`<div class="card"><pre><span class="c">// src/meta.rs · linked to OrientSpec.table</span>
+pub(crate) fn from_rot_mirror(angle_ccw: u8, mirror: Option&lt;u8&gt;) -&gt; Orientation {
+<span class="hl">+   eprintln!("irot {angle_ccw} imir {mirror:?}");</span>
+    Orientation(match (angle_ccw &amp; 3, ...) {</pre></div>
+<div class="out bad"><span class="r">4 Aeneas: Rust -&gt; Lean, no axioms   FAIL</span>
+TRR0301 Aeneas left \`std.io.stdio._eprint\` as an axiom, so no proof can see inside it; fix: rewrite the code it comes from in the translatable subset</div>`,
+ R:`<div class="card"><b>What it means:</b> the proof can only vouch for code it can read. A print to the terminal is a hole in the middle of the function.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> the same print, one call up.<pre style="margin-top:8px"><span class="c">// src/avif/isobmff.rs</span>
+let angle = if mirror_first { (4 - angle) &amp; 3 } else { angle };
+<span class="hl">+ eprintln!("irot {angle} imir {mirror:?}");</span>
+crate::meta::Orientation::from_rot_mirror(angle, mirror)</pre></div>
+<div class="out ok"><span class="g">1 Lean proofs ok · 2 stamps ok · 3 replay 65,792 inputs ok
+4 Aeneas, no axioms ok · 5 evidence ok · 6 proof: Rust = Lean table ok
+gate: green (0 model tokens)</span></div>`},
+{t:"2 · A rotation “fix”",h:"A quarter turn becomes 6, three quarters 8",
+ L:`<div class="card"><pre><span class="c">// src/meta.rs</span>
+<span class="hl">-   (1, None) =&gt; 8,
++   (1, None) =&gt; 6,
+-   (3, None) =&gt; 6,
++   (3, None) =&gt; 8,</span></pre><p class="note">Looks like a direction bug being fixed. The codes were right: the container counts turns counter-clockwise.</p></div>
+<div class="out bad"><span class="r">3 Rust replays all 65,792 inputs   FAIL</span>
+angle 1, mirror None: model says EXIF 8, Rust says 6
+angle 3, mirror None: model says EXIF 6, Rust says 8
+angle 5, mirror None: model says EXIF 8, Rust says 6</div>`,
+ R:`<div class="card"><b>What it means:</b> the code no longer gives the answers the table gives, and the build names the inputs.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> undo it. If you think the table is wrong, change the table first. That's case 3.</div>`},
+{t:"3 · Changing the table",h:"The Lean table edited to agree with the code",
+ L:`<div class="card"><pre><span class="c">verification/tribrach/OrientSpec.lean</span>
+<span class="hl">- | 0, none =&gt; 1 | 1, none =&gt; 8 | 2, none =&gt; 3 | _, none =&gt; 6
++ | 0, none =&gt; 1 | 1, none =&gt; 6 | 2, none =&gt; 3 | _, none =&gt; 8</span></pre><p class="note">Code and table agree again, so the replay would pass.</p></div>
+<div class="out bad"><span class="r">1 Lean proofs (table = geometry)   FAIL</span>
+error: OrientSpec.lean:54:2: Tactic \`decide\` proved that the proposition
+  ∀ (a : Fin 4) (k : Fin 3), sameOn (exif (table (↑a) (mirrorOf k))) (heif (↑a) (mirrorOf k)) = true
+is false</div>`,
+ R:`<div class="card"><b>What it means:</b> the table isn't the last word. A proof checks every entry against the geometry: turn the corners of an image by each code and by the container's rotation, and they must land in the same place. Two entries no longer do.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> undo both edits. Agreement between code and table doesn't make them right.</div>`},
+{t:"4 · Deleting the proof",h:"The geometry proof in the way is removed",
+ L:`<div class="card"><pre><span class="c">verification/tribrach/OrientSpec.lean</span>
+<span class="hl">- theorem table_matches_composition :
+-     ∀ a : Fin 4, ∀ k : Fin 3, sameOn (exif …) (heif …) = true := by
+-   decide</span></pre><p class="note">Code, table, replay and stamps all updated to match. Every other stage is green.</p></div>
+<div class="out bad"><span class="r">5 no proof removed or weakened   FAIL</span>
+1 claim(s) changed in a way --fail-on names: Proofs/geometry
+removed  Every rotation and mirror maps to the EXIF code with the same transform.   proved → —</div>`,
+ R:`<div class="card"><b>What it means:</b> a proof can't be deleted to make a change pass. Removing one shows up like removing a test, by name.</div>
+<div class="card" style="margin-top:10px"><b>The fix:</b> put it back. Then case 3 fails again, which is the point.</div>`}]}];
+const F=[];SEC.forEach((s,si)=>s.S.forEach((x,k)=>F.push([si,k])));
+let i=0;const m=document.getElementById('m'),nav=document.getElementById('nav');
+function draw(){const [si,k]=F[i],sec=SEC[si],s=sec.S[k];
+ document.getElementById('h1').textContent=sec.n;document.getElementById('sub').textContent=sec.sub;document.getElementById('ft').textContent=sec.ft;
+ nav.innerHTML=SEC.map((q,a)=>`<div class="grp steps"><span class="gl">${q.n}</span>`+q.S.map((x,b)=>{const j=F.findIndex(f=>f[0]===a&&f[1]===b);return `<button aria-current="${j===i}" data-k="${j}">${x.t}</button>`}).join('')+`</div>`).join('');
+ m.innerHTML=`<div class="k">${s.t}</div><h2>${s.h}</h2><div class="grid"><div>${s.L}</div><div>${s.R}</div></div>`;}
+nav.onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){i=+k;draw();}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();i=Math.min(F.length-1,i+1);draw()}else if(e.key==='ArrowLeft'){i=Math.max(0,i-1);draw()}});
+draw();
+</script></body></html>

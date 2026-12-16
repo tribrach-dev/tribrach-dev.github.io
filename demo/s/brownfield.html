@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starting from what exists</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--bad:light-dark(#b3261e,#ff7a6b)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);padding:12px 16px}.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.05;font-weight:600;margin:0 0 6px}.sub{color:var(--mute);margin:0}
+main{padding:14px 16px 60px}
+.blk{margin:0 0 12px;transition:opacity .35s}.blk.off{opacity:.12}
+.k{font:500 12px "Geist Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.big{font-size:19px;line-height:1.45;margin:0}.big mark{background:none;color:var(--acc);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15.5px}td,th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}th{font:500 12px "Geist Mono",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+td.n{font-family:"Geist Mono",monospace;white-space:nowrap}td.t{font-weight:600;width:22%}
+.miss{color:var(--bad);font-weight:600}
+.steps{display:grid;grid-template-columns:1fr;gap:8px}
+.st{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px}
+.st b{font-size:17px}.st p{margin:0;font-size:15.5px}.st .m{color:var(--mute);font-size:14px;display:block;margin-top:3px}
+@media(max-width:900px){.st{grid-template-columns:1fr}}
+.line{font-size:clamp(19px,2.1vw,25px);font-weight:600;margin:12px 0 0}.line span{color:var(--acc)}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 16px;font-size:12.5px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card h2{font-size:20px;margin:0 0 6px;font-weight:600}.card p{margin:0 0 6px;font-size:15.5px}.card ul{margin:0;padding-left:18px;font-size:15.5px}.card li{margin:3px 0}
+.card.key{border-top:4px solid var(--acc)}.mute{color:var(--mute);font-size:14px}
+code{font:13.5px "Geist Mono",monospace}
+a{color:var(--acc);text-decoration:underline;text-underline-offset:2px}
+</style></head><body>
+<header><div class="wrap"><h1>Starting from what exists</h1><p class="sub">Spec-driven development is back, and two open projects did a lot of the work of making it normal. Arrow keys step.</p></div></header>
+<main class="wrap">
+<section class="blk" data-s="1"><p class="k">1 · Credit where it's due</p><div class="cols">
+<div class="card key"><h2>pstack</h2><p>Skills that turn a codebase into a feature map and claims, keep them up to date on demand, and push the parts that can be stated exactly toward formal checks.</p><p class="mute">The idea we build on: script what's unambiguous, use the model for judgement.</p></div>
+<div class="card key"><h2>Spec Kit</h2><p>Specify, plan, tasks, implement: a shared workflow that put written requirements back in front of the agent, with a brownfield guide and an analyze step that flags a spec and plan that disagree.</p><p class="mute">Our extension plugs into it rather than replacing it.</p></div>
+</div></section>
+
+<section class="blk" data-s="2"><p class="k">2 · The wall everyone hits: existing code</p><div class="card"><p class="big">Most code that matters has no spec. Reading one in costs <mark>0.5–0.7M context</mark> for a single 51-commit crate, and a spec inferred from the code <mark>copies its bugs</mark>: planted bugs went into the inferred spec 9 of 9 times. Each project pays that price alone, from a blank page.</p></div></section>
+
+<section class="blk" data-s="3"><p class="k">3 · Next: spec packs, so nobody starts blank</p><div class="steps">
+<div class="st"><b>Most of your spec is already written</b><p>HTTP status and retry rules are in the RFCs. Schema compatibility, auth and migrations have well-known rules too. A pack writes them once as checkable Lean rules, each citing its source.<span class="m"><a href="https://github.com/tribrach-dev/specpack-http" target="_blank" rel="noopener">github.com/tribrach-dev/specpack-http</a>: success is final, which 4xx and 5xx codes retry, retry caps, from RFC 9110 and RFC 6585.</span></p></div>
+<div class="st"><b>Inherit, override with a ticket</b><p>A project maps its model onto the pack's vocabulary and inherits the rules it wants. Any setting that differs from the default is a declared override, stamped and naming the ticket that asked for it. An undeclared difference fails the build.<span class="m">The example client makes 525 and 526 final with one declared override.</span></p></div>
+<div class="st"><b>A reference from outside the code</b><p>That's what an inferred spec lacks. A model maps each requirement once: matches a pack rule, overrides one, or is new. Only the new ones need writing.<span class="m">One pack exists today; compat, auth and migrations are planned. Savings on a real codebase not measured yet.</span></p></div>
+</div>
+<p class="line">Don't start from a blank spec. <span>Start from the shared ones, and help write them.</span></p></section>
+</main>
+<footer>Pack: <a href="https://github.com/tribrach-dev/specpack-http" target="_blank" rel="noopener">github.com/tribrach-dev/specpack-http</a> (Apache-2.0, pre-alpha). Costs measured 7–9 Dec on one open-source Rust crate and our own test projects, n = 1 per tool; context = tokens in the model's window at the run's last call, not cost.</footer>
+<script>
+let s=1;const B=[...document.querySelectorAll('.blk')],N=3;
+function draw(){B.forEach(b=>b.classList.toggle('off',+b.dataset.s>s));const c=B.find(b=>+b.dataset.s===s);if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'});}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();s=Math.min(N,s+1);draw()}else if(e.key==='ArrowLeft'){s=Math.max(1,s-1);draw()}});
+draw();
+</script></body></html>
