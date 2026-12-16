@@ -118,7 +118,7 @@ pub(crate) fn from_rot_mirror(angle_ccw: u8,
 <tr><td>5 · no proof removed or weakened</td><td class="mono">evidence</td></tr>
 <tr><td>6 · Rust function = table, every input</td><td class="mono">proof · 1–31 s</td></tr></tbody></table></div><p class="note">Next: four edits that break it.</p>`}]},
 {n:"Edit breaks it",sub:"The agent gets this at build time, not in CI or review. Four edits to the orientation function. Each one stops at the build with a message that names the fix.",
- ft:"Same Rust image server, 15 Dec. The four edits were written to imitate common agent mistakes; every output is the real gate output, trimmed, wording unchanged. The fix in case 1 was run through the full gate (green, 8.7 s). n = 1 per case. 0 model tokens in the gate.",S:[
+ ft:"Same Rust image server, 15 Dec. The four edits were written to imitate common agent mistakes; every output is the real gate output, trimmed, wording unchanged. The fix in step 1 was run through the full gate (green, 8.7 s). n = 1 per case. 0 model tokens in the gate.",S:[
 {t:"1 · A debug print",h:"A print inside the linked function",
  L:`<div class="card"><pre><span class="c">// src/meta.rs · linked to OrientSpec.table</span>
 pub(crate) fn from_rot_mirror(angle_ccw: u8, mirror: Option&lt;u8&gt;) -&gt; Orientation {
@@ -145,7 +145,7 @@ angle 1, mirror None: model says EXIF 8, Rust says 6
 angle 3, mirror None: model says EXIF 6, Rust says 8
 angle 5, mirror None: model says EXIF 8, Rust says 6</div>`,
  R:`<div class="card"><b>What it means:</b> the code no longer gives the answers the table gives, and the build names the inputs.</div>
-<div class="card" style="margin-top:10px"><b>The fix:</b> undo it. If you think the table is wrong, change the table first. That's case 3.</div>`},
+<div class="card" style="margin-top:10px"><b>The fix:</b> undo it. If you think the table is wrong, change the table first. That's step 3, changing the table.</div>`},
 {t:"3 · Changing the table",h:"The Lean table edited to agree with the code",
  L:`<div class="card"><pre><span class="c">verification/tribrach/OrientSpec.lean</span>
 <span class="hl">- | 0, none =&gt; 1 | 1, none =&gt; 8 | 2, none =&gt; 3 | _, none =&gt; 6
@@ -165,7 +165,7 @@ is false</div>`,
 1 claim(s) changed in a way --fail-on names: Proofs/geometry
 removed  Every rotation and mirror maps to the EXIF code with the same transform.   proved → —</div>`,
  R:`<div class="card"><b>What it means:</b> a proof can't be deleted to make a change pass. Removing one shows up like removing a test, by name.</div>
-<div class="card" style="margin-top:10px"><b>The fix:</b> put it back. Then case 3 fails again, which is the point.</div>`}]}];
+<div class="card" style="margin-top:10px"><b>The fix:</b> put it back. Then step 3 (changing the table) fails again, which is the point.</div>`}]}];
 const F=[];SEC.forEach((s,si)=>s.S.forEach((x,k)=>F.push([si,k])));
 let i=0;const m=document.getElementById('m'),nav=document.getElementById('nav');
 function draw(){const [si,k]=F[i],sec=SEC[si],s=sec.S[k];

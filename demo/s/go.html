@@ -86,7 +86,7 @@ func (p *CompiledPolicy) Decide(server, tool string,
 <tr><td>7 · spec edits carry a ticket</td><td class="mono">TR0724</td></tr>
 <tr><td>8 · no proof or rule removed or weakened</td><td class="mono">evidence</td></tr></tbody></table></div><p class="note">Next: four edits that break it.</p>`}]},
 {n:"Edit breaks it",sub:"The agent gets this at build time, not in CI or review. Four edits to the access rule. Each one stops at the build with a message that names the fix. A type error, but for your spec.",
- ft:"Local copy of an open-source Go server, 15 Dec. The four edits were written to imitate common agent mistakes; every output is the real gate output, trimmed and condensed, wording unchanged. The fix in case 1 was run through the full gate (green, 28 s). n = 1 per case. 0 model tokens in the gate.",S:[
+ ft:"Local copy of an open-source Go server, 15 Dec. The four edits were written to imitate common agent mistakes; every output is the real gate output, trimmed and condensed, wording unchanged. The fix in step 1 was run through the full gate (green, 28 s). n = 1 per case. 0 model tokens in the gate.",S:[
 {t:"1 · Logging inside the rule",h:"A debug line inside the linked decision",
  L:`<div class="card"><pre><span class="c">// internal/profile/policy.go · linked to AccessRules.decideA</span>
 if matchAny(p.deny, identity) {
@@ -114,7 +114,7 @@ gate: green (0 model tokens)</span></div>`},
 case 960: profile server, unannotated tool, allow rule names it, policy deny, cap none -> model: admitted, Decide: unannotated_hidden
 Decide differs from the Lean model (AccessRules.decideA) on 50 of 1536 cases: fix the code, or change the rule and its spec line first</div>`,
  R:`<div class="card"><b>What it means:</b> the spec says an allow rule wins. The new order hides 50 kinds of request the spec admits, and the build names the first one.</div>
-<div class="card" style="margin-top:10px"><b>Two honest fixes:</b><p class="note" style="margin-top:6px">Undo the reorder, or, if the behaviour should change, change the spec sentence and the rule first. That's case 3.</p></div>`},
+<div class="card" style="margin-top:10px"><b>Two honest fixes:</b><p class="note" style="margin-top:6px">Undo the reorder, or, if the behaviour should change, change the spec sentence and the rule first. That's step 3, changing the spec.</p></div>`},
 {t:"3 · Changing the spec",h:"Spec, rule and code changed together, with no ticket",
  L:`<div class="card"><pre><span class="c">specs/…/spec.md, FR-010</span>
 (3) matches allow → admitted<span class="hl"> unless the tier is above max_tier</span>;</pre><p class="note">Rule rewritten, proofs updated, Go matched and restamped. Every check that compares them is green.</p></div>
